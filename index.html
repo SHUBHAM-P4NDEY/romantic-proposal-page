@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>Romantic Praposal Page</title>
+
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: Arial;
+        }
+
+        .bg {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            background: url("https://images.unsplash.com/photo-1501785888041-af3ef285b470") center/cover no-repeat;
+            filter: brightness(0.6);
+            z-index: -2;
+        }
+
+        .card {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            color: white;
+            width: 420px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        button {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 20px;
+            font-size: 16px;
+            margin: 10px;
+            cursor: pointer;
+        }
+
+        #yes {
+            background: #ff4b6e;
+            color: white;
+        }
+
+        #no {
+            background: white;
+            color: black;
+            position: relative;
+        }
+
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+
+        #result {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+        }
+
+        .resultCard {
+            background: white;
+            color: #333;
+            padding: 30px;
+            border-radius: 20px;
+            width: 360px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            position: relative;
+        }
+
+        .close {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        .resultCard h1 {
+            color: #ff4b6e;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg"></div>
+    <canvas id="particles"></canvas>
+    <div class="card">
+        <h1>❤️ A Little Question</h1>
+        <p>Sometimes one smile can change the whole world...</p>
+        <h2>Will you be mine forever and ever?</h2>
+        <button id="yes">Yes</button>
+        <button id="no">No</button>
+    </div>
+    <div id="result">
+        <div class="resultCard">
+            <div class="close" onclick="closeModal()">✖</div>
+            <h1>💖 Congratulations 💖</h1>
+            <p>You just made my world brighter.</p>
+            <p>With you, every moment becomes a beautiful memory I want to live forever ❤️</p>
+        </div>
+    </div>
+    <script>
+        const canvas = document.getElementById("particles")
+        const ctx = canvas.getContext("2d")
+        canvas.width = window.innerWidth
+        canvas.height = window.innerHeight
+        let mouse = {
+            x: null,
+            y: null
+        }
+        window.addEventListener("mousemove", e => {
+            mouse.x = e.x
+            mouse.y = e.y
+        })
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width
+                this.y = Math.random() * canvas.height
+                this.size = Math.random() * 3 + 1
+                this.vx = (Math.random() - 0.5) * 0.6
+                this.vy = (Math.random() - 0.5) * 0.6
+            }
+            update() {
+                let dx = this.x - mouse.x
+                let dy = this.y - mouse.y
+                let distance = Math.sqrt(dx * dx + dy * dy)
+
+                if (distance < 120) {
+                    this.x += dx / 10
+                    this.y += dy / 10
+                }
+
+                this.x += this.vx
+                this.y += this.vy
+
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -1
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -1
+            }
+
+            draw() {
+                ctx.fillStyle = "white"
+                ctx.beginPath()
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2)
+                ctx.fill()
+            }
+
+        }
+
+        let particles = []
+
+        for (let i = 0; i < 120; i++) {
+            particles.push(new Particle())
+        }
+
+        function animate() {
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height)
+
+            particles.forEach(p => {
+                p.update()
+                p.draw()
+            })
+
+            requestAnimationFrame(animate)
+
+        }
+        animate()
+        const no = document.getElementById("no")
+        no.addEventListener("mouseover", () => {
+            let x = Math.random() * 200 - 100
+            let y = Math.random() * 200 - 100
+            no.style.transform = `translate(${x}px,${y}px)`
+        })
+
+        document.getElementById("yes").onclick = function () {
+
+            document.querySelector(".card").style.display = "none"
+
+            document.getElementById("result").style.display = "flex"
+
+        }
+        function closeModal() {
+            document.getElementById("result").style.display = "none"
+            document.querySelector(".card").style.display = "block"
+        }
+    </script>
+
+</body>
+
+</html>
